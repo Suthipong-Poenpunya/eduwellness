@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบประเมินสุขภาวะนิสิต คณะครุศาสตร์</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+        }
+        /* Custom styles for better radio buttons */
+        .form-radio {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            display: inline-block;
+            position: relative;
+            background-color: #f9fafb;
+            color: #3b82f6;
+            top: 2px;
+            height: 1.25rem;
+            width: 1.25rem;
+            border: 1px solid #d1d5db;
+            border-radius: 50%;
+            cursor: pointer;
+            margin-right: 0.5rem;
+            outline: none;
+        }
+        .form-radio:checked {
+            border: 1px solid #3b82f6;
+        }
+        .form-radio:checked::before {
+            content: "";
+            display: block;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 0.75rem;
+            height: 0.75rem;
+            border-radius: 50%;
+            background-color: #3b82f6;
+        }
+        .form-radio:hover {
+            border-color: #60a5fa;
+        }
+        .form-select {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+            padding-right: 2.5rem;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+<div class="container mx-auto p-4 md:p-8 max-w-3xl">
+    <header class="text-center mb-8">
+        <h1 class="text-3xl md:text-4xl font-bold text-blue-600">แบบสำรวจความอยู่ดีมีสุขของนิสิต</h1>
+        <p class="text-gray-600 mt-2">คณะครุศาสตร์ จุฬาลงกรณ์มหาวิทยาลัย</p>
+    </header>
+
+    <main id="app-container" class="bg-white p-6 md:p-8 rounded-2xl shadow-lg">
+
+        <!-- Welcome Section -->
+        <section id="welcome-section">
+            <h2 class="text-2xl font-bold mb-4 text-gray-700">คำชี้แจง</h2>
+            <p class="mb-4">แบบสำรวจนี้เป็นส่วนหนึ่งของการสำรวจสุขภาวะของนิสิต เพื่อนำข้อมูลไปใช้ในการวางแผนและพัฒนาแนวทางการดูแลนิสิตให้ดียิ่งขึ้น</p>
+            <p class="mb-4">ข้อมูลของท่านจะถูกเก็บเป็นความลับและนำเสนอในภาพรวมเท่านั้น ขอขอบคุณในความร่วมมือ</p>
+            <p class="font-semibold text-red-600 mb-6">คำตอบของท่านมีความสำคัญต่อการพัฒนาระบบดูแลนิสิต โปรดตอบตามความเป็นจริงมากที่สุด</p>
+            <button onclick="startSurvey()" class="w-full bg-blue-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-700 transition-colors duration-300">เริ่มทำแบบประเมิน</button>
+        </section>
+
+        <!-- Student Info Section -->
+        <section id="info-section" class="hidden">
+            <h2 class="text-2xl font-bold mb-6 text-gray-700">ข้อมูลเบื้องต้น</h2>
+            <div class="space-y-4">
+                <div>
+                    <label for="studentId" class="block text-gray-700 font-medium mb-2">รหัสนิสิต (10 หลัก)</label>
+                    <input type="text" id="studentId" name="studentId" maxlength="10" placeholder="ตัวอย่าง: 66xxxxxx21" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <p id="studentId-error" class="text-red-500 text-sm mt-1 hidden">กรุณากรอกรหัสนิสิต 10 หลักให้ถูกต้อง</p>
+                </div>
+                <div>
+                    <label for="studentYear" class="block text-gray-700 font-medium mb-2">ชั้นปี</label>
+                    <select id="studentYear" name="studentYear" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-select appearance-none">
+                        <option value="" disabled selected>-- กรุณาเลือกชั้นปี --</option>
+                        <option value="1">ชั้นปีที่ 1</option>
+                        <option value="2">ชั้นปีที่ 2</option>
+                        <option value="3">ชั้นปีที่ 3</option>
+                        <option value="4">ชั้นปีที่ 4</option>
+                        <option value="5">สูงกว่าปริญญาตรี</option>
+                    </select>
+                    <p id="studentYear-error" class="text-red-500 text-sm mt-1 hidden">กรุณาเลือกชั้นปี</p>
+                </div>
+                <div>
+                    <label for="studentMajor" class="block text-gray-700 font-medium mb-2">สาขาวิชา</label>
+                    <select id="studentMajor" name="studentMajor" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-select appearance-none">
+                        <option value="" disabled selected>-- กรุณาเลือกสาขาวิชา --</option>
+                        <option value="เทคโนโลยีการศึกษา">เทคโนโลยีการศึกษา</option>
+                        <option value="การศึกษาปฐมวัย">การศึกษาปฐมวัย</option>
+                        <option value="ประถมศึกษา">ประถมศึกษา</option>
+                        <option value="มัธยมศึกษา (มนุษยศาสตร์/สังคมศาสตร์)">มัธยมศึกษา (มนุษยศาสตร์/สังคมศาสตร์)</option>
+                        <option value="มัธยมศึกษา (วิทยาศาสตร์)">มัธยมศึกษา (วิทยาศาสตร์)</option>
+                        <option value="สุขศึกษาและพลศึกษา">สุขศึกษาและพลศึกษา</option>
+                        <option value="ศิลปศึกษา">ศิลปศึกษา</option>
+                        <option value="ดนตรีศึกษา">ดนตรีศึกษา</option>
+                        <option value="การศึกษานอกระบบโรงเรียน">การศึกษานอกระบบโรงเรียน</option>
+                        <option value="จิตวิทยาการปรึกษา การแนะแนว และการศึกษาพิเศษ">จิตวิทยาการปรึกษา การแนะแนว และการศึกษาพิเศษ</option>
+                    </select>
+                    <p id="studentMajor-error" class="text-red-500 text-sm mt-1 hidden">กรุณาเลือกสาขาวิชา</p>
+                </div>
+            </div>
+            <div class="flex justify-between mt-8">
+                <button onclick="navigate('back')" class="bg-gray-200 text-gray-700 font-bold py-2 px-6 rounded-lg hover:bg-gray-300">ย้อนกลับ</button>
+                <button onclick="navigate('next')" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700">ถัดไป</button>
+            </div>
+        </section>
+
+        <!-- Form Sections Container -->
+        <form id="assessment-form" class="hidden">
+            <!-- Progress Bar -->
+            <div class="mb-8">
+                <div class="relative pt-1">
+                    <div class="flex mb-2 items-center justify-between">
+                        <div>
+                                <span id="progress-text" class="text-xs font-semibold inline-block py-1 px-2 uppercase rounded-full text-blue-600 bg-blue-200">
+                                    ส่วนที่ 1 จาก 2
+                                </span>
+                        </div>
+                    </div>
+                    <div class="overflow-hidden h-2 mb-4 text-xs flex rounded bg-blue-200">
+                        <div id="progress-bar" style="width: 50%" class="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-blue-600 transition-all duration-500"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CUWell Section -->
+            <section id="cuwell-section">
+                <h2 class="text-2xl font-bold mb-2 text-gray-700">ส่วนที่ 1: แบบวัดสุขภาวะ (CU-Well)</h2>
+                <p class="text-gray-600 mb-6">โปรดพิจารณาข้อความและเลือกคำตอบที่ตรงกับตัวท่านมากที่สุดในช่วง <strong>1 เดือนที่ผ่านมา</strong></p>
+                <div id="cuwell-questions" class="space-y-6"></div>
+            </section>
+
+            <!-- DASS-21 Section -->
+            <section id="dass-section" class="hidden">
+                <h2 class="text-2xl font-bold mb-2 text-gray-700">ส่วนที่ 2: แบบวัด DASS-21</h2>
+                <p class="text-gray-600 mb-6">โปรดอ่านแต่ละข้อความและเลือกวงกลมในช่องที่ตรงกับความรู้สึกของท่านในช่วง <strong>1 สัปดาห์ที่ผ่านมา</strong> โดยไม่มีคำตอบที่ถูกหรือผิด</p>
+                <div id="dass-questions" class="space-y-6"></div>
+            </section>
+
+            <div class="flex justify-between mt-8">
+                <button type="button" onclick="navigate('back')" class="bg-gray-200 text-gray-700 font-bold py-2 px-6 rounded-lg hover:bg-gray-300">ย้อนกลับ</button>
+                <button id="next-button" type="button" onclick="navigate('next')" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700">ถัดไป</button>
+                <button id="submit-button" type="submit" class="hidden bg-green-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-green-700">ส่งคำตอบ</button>
+            </div>
+        </form>
+
+        <!-- Loading Section -->
+        <section id="loading-section" class="hidden text-center py-10">
+            <div role="status">
+                <svg aria-hidden="true" class="inline w-10 h-10 text-gray-200 animate-spin dark:text-gray-600 fill-blue-600" viewBox="0 0 100 101" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z" fill="currentColor"/>
+                    <path d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z" fill="currentFill"/>
+                </svg>
+                <span class="sr-only">Loading...</span>
+            </div>
+            <h2 class="text-xl font-bold mt-4">กำลังประมวลผล...</h2>
+            <p class="text-gray-600">กรุณารอสักครู่</p>
+        </section>
+
+        <!-- Result Section -->
+        <section id="result-section" class="hidden text-center">
+            <h2 class="text-2xl font-bold mb-4 text-green-600">ขอบคุณที่ตอบแบบสอบถาม</h2>
+            <p class="mb-6">ขอบคุณที่ให้ความร่วมมือในการทำแบบประเมิน</p>
+            <div id="score-display" class="space-y-4 text-left bg-gray-50 p-6 rounded-lg mb-6">
+                <!-- Scores will be injected here -->
+            </div>
+            <div id="recommendation-section" class="hidden text-left bg-red-50 border-l-4 border-red-500 p-4 rounded-r-lg mb-6">
+                <!-- Recommendation will be injected here -->
+            </div>
+            <p class="text-sm text-gray-600">หากท่านรู้สึกไม่สบายใจหรือต้องการคำปรึกษาเพิ่มเติม สามารถติดต่อ <br><strong>Chula Student Wellness Center (CUSW)</strong></p>
+            <a href="https://www.sa.chula.ac.th/cusw/" target="_blank" class="mt-4 inline-block bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700">ดูข้อมูลเพิ่มเติม</a>
+        </section>
+        <!-- Error Section -->
+        <section id="error-section" class="hidden text-center">
+            <h2 class="text-2xl font-bold mb-4 text-red-600">เกิดข้อผิดพลาด</h2>
+            <p class="mb-6">ไม่สามารถส่งข้อมูลได้ กรุณาลองใหม่อีกครั้ง</p>
+            <p id="error-message" class="text-red-500 bg-red-100 p-3 rounded-lg mb-4"></p>
+            <button onclick="retrySubmission()" class="w-full bg-blue-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-700">ลองอีกครั้ง</button>
+        </section>
+
+    </main>
+</div>
+
+<script>
+    // --- CONFIGURATION ---
+    // TODO: PASTE YOUR GOOGLE APPS SCRIPT URL HERE
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwl2arAhS1q3fi52HeOqwGtdlZL3BaqS5gBu8kqvPAp7rrcOykXFRCbf6o4IhHmVSGv/exec';
+
+    // --- DATA ---
+    const cuwellQuestions = [
+        "ฉันหาวิธีผ่อนคลายตนเองได้ หลังจากเหน็ดเหนื่อยจากงาน", "ฉันสามารถทำให้ความรู้สึกดีขึ้นได้ด้วยตนเอง", "ฉันปรับตัวต่อสถานการณ์ต่างๆ ได้",
+        "เวลาที่รู้สึกเบื่อ ฉันสามารถทำให้ตนเองรู้สึกเบื่อน้อยลง", "ฉันสามารถจัดการความเครียดที่เกิดจากการเรียน", "ฉันสามารถจัดการกับอารมณ์ของตนเองได้",
+        "ฉันสามารถทำตามแผนที่วางไว้ได้สำเร็จ", "ฉันรับผิดชอบงานที่ได้รับมอบหมาย", "ฉันใส่ใจและให้ความสำคัญกับการเรียน", "ฉันบริหารเวลาในการเรียนและทำกิจกรรมได้",
+        "ฉันมีความสามารถในการเรียนรู้และทำความเข้าใจเนื้อหาที่เรียน", "ฉันสามารถทำงานที่ได้รับมอบหมายได้สำเร็จตามกำหนดเวลา", "ฉันสามารถปรับตัวให้เข้ากับเพื่อนได้",
+        "ฉันมีเพื่อนที่คอยช่วยเหลือฉัน", "ฉันใช้เวลาร่วมกับเพื่อน", "ฉันมีวิธีสื่อสารที่ทำให้เพื่อนเข้าใจฉัน", "ฉันเป็นที่ยอมรับในกลุ่มเพื่อน",
+        "ฉันสามารถขอความช่วยเหลือจากเพื่อนได้เมื่อมีปัญหา", "ฉันมีส่วนร่วมในกิจกรรมทางสังคมต่างๆ", "ฉันใช้เวลาว่างทำกิจกรรมที่ฉันสนใจ",
+        "ฉันรู้สึกเป็นส่วนหนึ่งของสังคม", "ฉันได้ทำกิจกรรมที่เป็นประโยชน์ต่อสังคม", "ฉันรู้สึกว่าฉันมีความสำคัญต่อสังคม", "ฉันรู้สึกว่าสังคมที่ฉันอยู่เป็นสังคมที่ดี",
+        "ฉันและคนในครอบครัวมีความสัมพันธ์ที่ดีต่อกัน", "ฉันรู้สึกว่าครอบครัวยอมรับในตัวฉัน", "ฉันรับมือกับความคาดหวังที่คนในครอบครัวมีต่อฉันได้",
+        "ฉันให้ความสำคัญกับปัญหาในครอบครัว", "ฉันพูดคุยเรื่องที่เป็นปัญหาให้ครอบครัวฟังได้", "เมื่อมีปัญหากับคนในครอบครัว ฉันสามารถจัดการเพื่อลดความขัดแย้งได้"
+    ];
+
+    const dassQuestions = [
+        "ฉันมองว่า การสงบสติอารมณ์ทำได้ยาก", "ฉันมีอาการปากแห้ง", "ฉันไม่อาจสัมผัสถึงความรู้สึกทางบวกได้เลย",
+        "ฉันมีอาการหายใจลำบาก (เช่น หายใจเร็ว หายใจติดขัด)", "ฉันรู้สึกว่า เป็นเรื่องยากสำหรับฉันที่จะลุกขึ้นมาทำอะไรบางอย่าง", "ฉันมีปฏิกิริยาตอบสนองต่อสถานการณ์ต่างๆ มากเกินไป",
+        "ฉันรับรู้ว่า ร่างกายบางส่วนมีอาการสั่นผิดปกติ (เช่น มือสั่น)", "ฉันรู้สึกว่าตนเองใช้พลังงานไปอย่างไร้ประโยชน์", "ฉันกังวลกับเหตุการณ์ที่อาจทำให้ตื่นตระหนกและขายหน้า",
+        "ฉันไม่มีความกระตือรือร้นในการทำสิ่งต่างๆ", "ฉันรู้สึกว่าตนเองเป็นคนที่ร้อนรนง่าย", "ฉันรู้สึกว่าตนเองผ่อนคลายได้ยาก",
+        "ฉันรู้สึกเศร้าและสิ้นหวัง", "ฉันไม่อาจอดทนต่อสิ่งที่มาขัดขวางการทำสิ่งต่างๆ ของฉันได้", "ฉันรู้สึกว่าตนเองใกล้จะตื่นตระหนก",
+        "ฉันไม่รู้สึกกระตือรือร้นกับสิ่งใดๆ เลย", "ฉันรู้สึกว่าตนเองไม่มีคุณค่า", "ฉันรู้สึกว่าตนเองเป็นคนที่โมโหง่าย",
+        "ฉันรับรู้ถึงการเต้นของหัวใจแม้ไม่ได้ออกกำลังกาย", "ฉันรู้สึกกลัวโดยไม่มีเหตุผล", "ฉันรู้สึกว่าชีวิตไม่มีความหมาย"
+    ];
+
+    const dassMapping = {
+        depression: [3, 5, 10, 13, 16, 17, 21],
+        anxiety: [2, 4, 7, 9, 15, 19, 20],
+        stress: [1, 6, 8, 11, 12, 14, 18]
+    };
+
+    const cuwellOptions = [
+        { label: "ไม่เห็นด้วย", value: 1 }, { label: "ค่อนข้างไม่เห็นด้วย", value: 2 },
+        { label: "เห็นด้วยและไม่เห็นด้วยพอๆ กัน", value: 3 }, { label: "เห็นด้วยมาก", value: 4 },
+        { label: "เห็นด้วยมากที่สุด", value: 5 }
+    ];
+
+    const dassOptions = [
+        { label: "ไม่เกิดขึ้นเลย", value: 0 }, { label: "เกิดขึ้นเป็นบางครั้ง", value: 1 },
+        { label: "เกิดขึ้นค่อนข้างบ่อย", value: 2 }, { label: "เกิดขึ้นบ่อยมากที่สุด", value: 3 }
+    ];
+
+    // --- STATE MANAGEMENT ---
+    let currentStep = 0;
+    const sections = ['welcome-section', 'info-section', 'assessment-form', 'loading-section', 'result-section', 'error-section'];
+    const formSections = ['cuwell-section', 'dass-section'];
+    let currentFormSectionIndex = 0;
+    let formData = {};
+
+    // --- UI RENDERING ---
+    function createQuestion(prefix, index, text, options) {
+        const questionIndex = index + 1;
+        const questionId = `${prefix}-q${questionIndex}`;
+
+        const optionsHtml = options.map(opt => `
+                <label for="${questionId}-${opt.value}" class="flex items-center space-x-2 p-2 rounded-md hover:bg-gray-100 cursor-pointer">
+                    <input type="radio" id="${questionId}-${opt.value}" name="${questionId}" value="${opt.value}" class="form-radio" required>
+                    <span class="text-gray-700">${opt.label}</span>
+                </label>
+            `).join('');
+
+        return `
+                <div class="p-4 border border-gray-200 rounded-lg">
+                    <p class="font-medium mb-3">${questionIndex}. ${text}</p>
+                    <div class="flex flex-col md:flex-row md:justify-around space-y-2 md:space-y-0 md:space-x-2">
+                        ${optionsHtml}
+                    </div>
+                </div>
+            `;
+    }
+
+    function renderQuestions() {
+        const cuwellContainer = document.getElementById('cuwell-questions');
+        cuwellContainer.innerHTML = cuwellQuestions.map((q, i) => createQuestion('cuwell', i, q, cuwellOptions)).join('');
+
+        const dassContainer = document.getElementById('dass-questions');
+        dassContainer.innerHTML = dassQuestions.map((q, i) => createQuestion('dass', i, q, dassOptions)).join('');
+    }
+
+    // --- NAVIGATION & STATE UPDATES ---
+    function showSection(sectionId) {
+        sections.forEach(id => {
+            document.getElementById(id).classList.add('hidden');
+        });
+        document.getElementById(sectionId).classList.remove('hidden');
+    }
+
+    function startSurvey() {
+        currentStep = 1;
+        showSection('info-section');
+    }
+
+    function validateInfoSection() {
+        let isValid = true;
+
+        const studentIdInput = document.getElementById('studentId');
+        const studentIdError = document.getElementById('studentId-error');
+        if (studentIdInput.value.length !== 10 || !/^\d+$/.test(studentIdInput.value)) {
+            studentIdError.classList.remove('hidden');
+            isValid = false;
+        } else {
+            studentIdError.classList.add('hidden');
+        }
+
+        const studentYearInput = document.getElementById('studentYear');
+        const studentYearError = document.getElementById('studentYear-error');
+        if (studentYearInput.value === '') {
+            studentYearError.classList.remove('hidden');
+            isValid = false;
+        } else {
+            studentYearError.classList.add('hidden');
+        }
+
+        const studentMajorInput = document.getElementById('studentMajor');
+        const studentMajorError = document.getElementById('studentMajor-error');
+        if (studentMajorInput.value === '') {
+            studentMajorError.classList.remove('hidden');
+            isValid = false;
+        } else {
+            studentMajorError.classList.add('hidden');
+        }
+
+        return isValid;
+    }
+
+    function navigate(direction) {
+        if (direction === 'next') {
+            if (currentStep === 1) { // Info section
+                if (validateInfoSection()) {
+                    formData.studentId = document.getElementById('studentId').value;
+                    formData.studentYear = document.getElementById('studentYear').value;
+                    formData.studentMajor = document.getElementById('studentMajor').value;
+                    currentStep = 2;
+                    showSection('assessment-form');
+                } else {
+                    return;
+                }
+            } else if (currentStep === 2) { // Assessment form
+                if (validateCurrentFormSection()) {
+                    if (currentFormSectionIndex < formSections.length - 1) {
+                        currentFormSectionIndex++;
+                        updateFormView();
+                    }
+                } else {
+                    alert('กรุณาตอบคำถามให้ครบทุกข้อ');
+                }
+            }
+        } else if (direction === 'back') {
+            if (currentStep === 1) { // Back from info to welcome
+                currentStep = 0;
+                showSection('welcome-section');
+            } else if (currentStep === 2) { // Assessment form
+                if (currentFormSectionIndex > 0) {
+                    currentFormSectionIndex--;
+                    updateFormView();
+                } else {
+                    currentStep = 1;
+                    showSection('info-section');
+                }
+            }
+        }
+    }
+
+    function updateFormView() {
+        formSections.forEach((id, index) => {
+            document.getElementById(id).classList.toggle('hidden', index !== currentFormSectionIndex);
+        });
+
+        // Update progress bar
+        const progress = ((currentFormSectionIndex + 1) / formSections.length) * 100;
+        document.getElementById('progress-bar').style.width = `${progress}%`;
+        document.getElementById('progress-text').textContent = `ส่วนที่ ${currentFormSectionIndex + 1} จาก ${formSections.length}`;
+
+        // Update buttons
+        document.getElementById('next-button').classList.toggle('hidden', currentFormSectionIndex === formSections.length - 1);
+        document.getElementById('submit-button').classList.toggle('hidden', currentFormSectionIndex !== formSections.length - 1);
+        window.scrollTo(0, 0);
+    }
+
+    function validateCurrentFormSection() {
+        const currentSectionId = formSections[currentFormSectionIndex];
+        const questions = document.querySelectorAll(`#${currentSectionId} input[type="radio"]`);
+        const questionNames = [...new Set(Array.from(questions).map(q => q.name))];
+
+        for (const name of questionNames) {
+            if (!document.querySelector(`input[name="${name}"]:checked`)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // --- DATA PROCESSING & SUBMISSION ---
+    document.getElementById('assessment-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (!validateCurrentFormSection()) {
+            alert('กรุณาตอบคำถามให้ครบทุกข้อ');
+            return;
+        }
+        if (!SCRIPT_URL) {
+            alert('ข้อผิดพลาด: ไม่ได้กำหนดค่า URL ของสคริปต์ (SCRIPT_URL)');
+            return;
+        }
+
+        submitData();
+    });
+
+    function collectAnswers() {
+        const answers = {};
+        const inputs = document.querySelectorAll('#assessment-form input[type="radio"]:checked');
+        inputs.forEach(input => {
+            answers[input.name] = parseInt(input.value);
+        });
+        formData.answers = answers;
+    }
+
+    function calculateScores() {
+        // CUWell
+        let cuwellScore = 0;
+        for (let i = 1; i <= cuwellQuestions.length; i++) {
+            cuwellScore += formData.answers[`cuwell-q${i}`] || 0;
+        }
+
+        // DASS
+        let dassScores = { depression: 0, anxiety: 0, stress: 0 };
+        dassMapping.depression.forEach(qNum => dassScores.depression += formData.answers[`dass-q${qNum}`] || 0);
+        dassMapping.anxiety.forEach(qNum => dassScores.anxiety += formData.answers[`dass-q${qNum}`] || 0);
+        dassMapping.stress.forEach(qNum => dassScores.stress += formData.answers[`dass-q${qNum}`] || 0);
+
+        // DASS scores are doubled for the 21-item version
+        dassScores.depression *= 2;
+        dassScores.anxiety *= 2;
+        dassScores.stress *= 2;
+
+        formData.scores = {
+            cuwell: cuwellScore,
+            dass: dassScores
+        };
+    }
+
+    function getDassInterpretation(scale, score) {
+        let level, color;
+        switch (scale) {
+            case 'depression':
+                if (score <= 9) level = 'ปกติ';
+                else if (score <= 13) level = 'ซึมเศร้าระดับน้อย';
+                else if (score <= 20) level = 'ซึมเศร้าระดับปานกลาง';
+                else if (score <= 27) level = 'ซึมเศร้าระดับรุนแรง';
+                else level = 'ซึมเศร้าระดับรุนแรงมาก';
+                break;
+            case 'anxiety':
+                if (score <= 7) level = 'ปกติ';
+                else if (score <= 9) level = 'วิตกกังวลระดับน้อย';
+                else if (score <= 14) level = 'วิตกกังวลระดับปานกลาง';
+                else if (score <= 19) level = 'วิตกกังวลระดับรุนแรง';
+                else level = 'วิตกกังวลระดับรุนแรงมาก';
+                break;
+            case 'stress':
+                if (score <= 14) level = 'ปกติ';
+                else if (score <= 18) level = 'เครียดระดับน้อย';
+                else if (score <= 25) level = 'เครียดระดับปานกลาง';
+                else if (score <= 33) level = 'เครียดระดับรุนแรง';
+                else level = 'เครียดระดับรุนแรงมาก';
+                break;
+        }
+
+        if (level === 'ปกติ') color = 'text-green-600';
+        else if (level.includes('น้อย')) color = 'text-yellow-600';
+        else if (level.includes('ปานกลาง')) color = 'text-orange-600';
+        else color = 'text-red-600';
+
+        return `<span class="font-bold ${color}">${level}</span>`;
+    }
+
+    function displayResults() {
+        const { scores } = formData;
+        const display = document.getElementById('score-display');
+
+        display.innerHTML = `
+                <div class="border-b pb-4 mb-4">
+                    <h3 class="text-lg font-bold text-gray-800">ผลการประเมินสุขภาวะ (CU-Well)</h3>
+                    <p>คะแนนรวม: <span class="font-bold text-blue-600">${scores.cuwell}</span></p>
+                    <p class="text-sm text-gray-500">คะแนนนี้สะท้อนถึงสุขภาวะทางใจและสังคมของท่านโดยรวม</p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-gray-800">ผลการประเมิน DASS-21</h3>
+                    <p>ภาวะซึมเศร้า: <span class="font-bold text-blue-600">${scores.dass.depression}</span> - ผล: ${getDassInterpretation('depression', scores.dass.depression)}</p>
+                    <p>ภาวะวิตกกังวล: <span class="font-bold text-blue-600">${scores.dass.anxiety}</span> - ผล: ${getDassInterpretation('anxiety', scores.dass.anxiety)}</p>
+                    <p>ภาวะเครียด: <span class="font-bold text-blue-600">${scores.dass.stress}</span> - ผล: ${getDassInterpretation('stress', scores.dass.stress)}</p>
+                </div>
+            `;
+
+        const stressScore = scores.dass.stress;
+        const recommendationSection = document.getElementById('recommendation-section');
+        if (stressScore >= 26) { // เครียดระดับรุนแรง หรือ รุนแรงมาก
+            recommendationSection.innerHTML = `
+                    <h4 class="font-bold text-red-800">คำแนะนำเพิ่มเติม</h4>
+                    <p class="text-red-700 mt-1">ผลการประเมินพบว่าท่านอาจมีภาวะความเครียดในระดับสูง ซึ่งอาจส่งผลกระทบต่อการใช้ชีวิตประจำวัน การเรียน และสุขภาพกายได้ หากท่านรู้สึกว่าความเครียดนี้จัดการได้ยาก ขอแนะนำให้ปรึกษาผู้เชี่ยวชาญ</p>
+                    <p class="text-red-700 mt-2">ท่านสามารถติดต่อนัดหมายเพื่อรับคำปรึกษาจากนักจิตวิทยาได้ที่ <strong>Chula Student Wellness Center (CUSW) โทร. 02-218-0544</strong></p>
+                `;
+            recommendationSection.classList.remove('hidden');
+        } else {
+            recommendationSection.classList.add('hidden');
+        }
+
+
+        showSection('result-section');
+    }
+
+    async function submitData() {
+        showSection('loading-section');
+        collectAnswers();
+        calculateScores();
+
+        try {
+            const response = await fetch(SCRIPT_URL, {
+                method: 'POST',
+                mode: 'cors',
+                cache: 'no-cache',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(formData)
+            });
+            const result = await response.json();
+            if (result.result === 'success') {
+                displayResults();
+            } else {
+                throw new Error(result.message || 'Unknown error');
+            }
+        } catch (error) {
+            console.error('Submission Error:', error);
+            document.getElementById('error-message').textContent = error.message;
+            showSection('error-section');
+        }
+    }
+
+    function retrySubmission() {
+        showSection('assessment-form'); // Go back to the last form section
+    }
+
+    // --- INITIALIZATION ---
+    window.onload = () => {
+        renderQuestions();
+        showSection('welcome-section');
+    };
+
+</script>
+</body>
+</html>
+
